@@ -1,0 +1,34 @@
+\nocite{LuoBing2021CFLi}
+
+\section{Introduction}
+\paragraph{}My selected paper is "Cost-Effective Federated Learning in Mobile Edge Networks"\cite{LuoBing2021CFLi}. Federated learning sounds interesting because in part it is a solution to a few problems I care about. Assuming a local client has some data we need to train an AI on, federated learning (FL) allows us to do the trainning locally without sending the client's data to a central server. This has the major bonus of protecting the user's privacy and is one of the goals set out by this paper. 
+
+\paragraph{}Another benefit the author's present is the reduction in energy costs for these devices.  By reducing the amount of data we have to send over the network, we reduce the total energy costs to train the network. The authors introduce the federated learning approach of sending only the model's weights accross the network. Furthermore, they perform some number of local iterations of the model before proceeding with sending the weights. 
+
+\paragraph{}Finally, in mobile networks we are often contrained by the total bandwidth, another reason why the suggested method of sending only weights is a brillant solution. Less client data that has to be sent -- the more we can do locally -- the less bandwidth we use. Byreducing the clients to a subset which performs the local iterations, we further reduce the bandwidth requirements. 
+
+\subsection{Defining Device Limitations}
+\paragraph{}Mentioned above, the bandwidth of the network is an important consideration to make. Another factor to consider is the heterogeneity of the system. Since the network could potentially contain different devices with unique specs, we need a model which can operate with heterogeneous systems and data. Overall the limitations we are considering depend heavily on what the system's properties are. For example, if we are operating on a low power battery backed mobile network of sensors we want to minimize power usage. In the words of the paper, "a cost-effective FL design needs to jointly optimize various cost components (e.g., learning time and energy consumption) for different preferences."\cite{LuoBing2021CFLi}
+
+\section{System / Setup}
+\paragraph{}The system I decided to use is OMNet++ because I figured I need to learn how to use these tools for my Masters work. Plus, they seem really cool on the surface. A majority of my time this past week has been just trying to learn how to use the tooling, setup my IDE, and generally how to properly work the thing. Suffice to say, it isn't easy, and unfortunately I will likely have to rewrite a large part of the code submitted here. 
+
+\paragraph{}I still don't really know what exactly I am doing, but my brain is slowly working out the patterns of design this system operates on. I would like to integrate INet for the next version, so that I can have a working wireless network. Furthermore, I haven't implemented any kind of neural network since my focus has been understanding and using the simulators. It especially feels like the least important part of this, since the idea is to test the federated learning. The learning side can be emulated with random data.
+
+\subsection{Network Setup (The NED)}
+\paragraph{}As implied above, I don't have a accurate simulation setup. What is presented here consists of a single base station which handles all the server side processsing, with an array of clients each having their own connection to the base station. As part the system setup, each client gets an equal section of the 60,000 images from the MNIST database. The MNIST dataset is what is used in the paper and therefore is what I will be using going forward. 
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{screenshot001}
+	\caption{Network as shown in the OMNet++ QtEnv}
+	\label{fig:screenshot001}
+\end{figure}
+
+\subsubsection{Channel}
+The channel connecting the client with has a base datarate of 0.1Mbps with a delay which is proportional to the distance to the base station. This distance is selected randomly at startup when the client connections are created. 
+
+\subsection{System Modes}
+The system by has two modes which it can run in. You can change the mode between NAIVE and VERY\_NAIVE in ``defines.hh''. The exact meaning of these names is functionally arbitrary but the VERY\_NAIVE version has the clients send their image data to the server, which performs all the training on itself. The NAIVE version has each client send the image data to the server, like in the VERY\_NAIVE version, but instead of saving it the server broadcasts it to all other clients. When all clients have sent their image data, the server starts handing out ``StartTraining'' packets. These packets have a parameter which defines the number of local iterations to perform. After completing their iterations, the clients send the updated weights back to the server. The server then decides if it is a better model, and if so, sends it to all the clients. This process repeats infinitely.
+
+\section{Building And Running}
+Just don't even try. It should work on your system? I was using the system copy of my library and have updated it to compile locally. Unfortunately the directory im running from has a space in it, so I have no idea if this works in other places. Oh the joys of Makefiles.

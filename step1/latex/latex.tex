@@ -1,0 +1,107 @@
+
+\documentclass[12pt,a4paper]{paper}
+
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{svg}
+\usepackage{subcaption}
+\usepackage{acronym}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\usepackage[square, sort, numbers]{natbib}
+\bibliographystyle{plainnat}
+
+\usepackage[section]{placeins}
+\usepackage{mathtools}
+\usepackage{xcolor}
+
+\usepackage{datetime}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+
+\usepackage[hyperfootnotes,hidelinks]{hyperref}
+\hypersetup{
+	linktoc=all
+}
+
+
+\newcommand{\Var}[1]{\textcolor{blue}{#1}} % Color variables in blue
+\renewcommand{\contentsname}{Table of Contents}
+
+%----------EDIT COVER INFO HERE -----------------%
+\def \LOGOPATH {assets/brock.jpg}
+\def \PROJECTTITLE {COSC 5P06 Project Step 1}
+\def \COURSE {COSC 5P06}
+\def \SUPERVISOR {Robson De Grande}
+\def \DEPARTEMENT {Department of Computer Science}
+\def \FACULTY {Faculty of Mathematics \& Science}
+\def \STUDENT {Brett Terpstra}
+\def \STUDENTNO {6920201}
+\def \STUDENTEMAIL {bt19ex@brocku.ca}
+\def \UNIVERSITY {Brock University}
+%------------------------------------------------%
+
+\newtcbox{\inlinecode}{on line,
+	boxsep=1pt, left=1pt, right=1pt, top=1pt, bottom=1pt,
+	colframe=gray!50, colback=gray!20, rounded corners, boxrule=0.5pt}
+
+\newdateformat{monthyeardate}{%
+	\monthname[\THEMONTH], \THEYEAR}
+
+\begin{document}
+	\setlength{\parindent}{0em}
+	\setlength{\parskip}{0.5em}
+	
+	\pagenumbering{Roman}
+	
+	
+	\begin{titlepage}
+		\vfill
+		\begin{center}
+			\includegraphics[width=0.6\textwidth]{\LOGOPATH} \\
+			\fontsize{14pt}{14pt}\selectfont
+			\vfill
+			\UNIVERSITY \\
+			\FACULTY \\
+			\DEPARTEMENT \\
+			\vfill
+			\fontsize{18pt}{18pt}\selectfont
+			\textbf{\PROJECTTITLE} \\
+			\fontsize{14pt}{14pt}\selectfont
+			\vfill
+			\fontsize{16pt}{16pt}\selectfont
+			Prepared By: \\
+			\fontsize{14pt}{14pt}\selectfont
+			\STUDENT \ \#\STUDENTNO \\
+			\STUDENTEMAIL \\
+			\vfill
+			\fontsize{16pt}{16pt}\selectfont
+			Instructor: \\
+			\fontsize{14pt}{14pt}\selectfont
+			\SUPERVISOR
+			\vfill
+			\vfill
+			\vfill
+			\monthyeardate\today
+		\end{center}
+	\end{titlepage}
+	
+	
+	\cleardoublepage \phantomsection \addcontentsline{toc}{chapter}{Table of Contents}
+	\tableofcontents
+	
+	\cleardoublepage
+	
+	\setlength{\parindent}{0em}
+	\setlength{\parskip}{0.5em}
+	
+	\pagenumbering{arabic}
+	
+	\include{chapters/writeup}
+	
+	\bibliography{sources}{}
+\end{document}

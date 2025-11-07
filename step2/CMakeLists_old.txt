@@ -1,0 +1,78 @@
+cmake_minimum_required(VERSION 3.31)
+
+macro(sanitizers target_name)
+    if (${ENABLE_ADDRSAN} MATCHES ON)
+        target_compile_options(${target_name} PRIVATE -fsanitize=address)
+        target_link_options(${target_name} PRIVATE -fsanitize=address)
+    endif ()
+
+    if (${ENABLE_UBSAN} MATCHES ON)
+        target_compile_options(${target_name} PRIVATE -fsanitize=undefined)
+        target_link_options(${target_name} PRIVATE -fsanitize=undefined)
+    endif ()
+
+    if (${ENABLE_TSAN} MATCHES ON)
+        target_compile_options(${target_name} PRIVATE -fsanitize=thread)
+        target_link_options(${target_name} PRIVATE -fsanitize=thread)
+    endif ()
+endmacro()
+
+macro(compile_options target_name)
+#    if (NOT ${MOLD} STREQUAL MOLD-NOTFOUND)
+#        target_compile_options(${target_name} PUBLIC -fuse-ld=mold)
+#    endif ()
+
+    target_compile_options(${target_name} PRIVATE -Wall -Wextra -Wpedantic -Wno-comment)
+    target_link_options(${target_name} PRIVATE -Wall -Wextra -Wpedantic -Wno-comment)
+    sanitizers(${target_name})
+endmacro()
+
+project(step2 VERSION 0.0.1)
+
+option(ENABLE_ADDRSAN "Enable the address sanitizer" OFF)
+option(ENABLE_UBSAN "Enable the ub sanitizer" OFF)
+option(ENABLE_TSAN "Enable the thread data race sanitizer" OFF)
+option(BUILD_STEP2_EXAMPLES "Build example programs. This will build with CTest" OFF)
+option(BUILD_STEP2_TESTS "Build test programs. This will build with CTest" OFF)
+
+set(CMAKE_CXX_STANDARD 17)
+
+add_subdirectory(lib/blt)
+
+set(CMAKE_MODULE_PATH $ENV{OMNETPP_ROOT}/cmake)
+
+find_package(OmnetPP REQUIRED)
+
+cmake_policy(SET CMP0148 OLD)
+include(OmnetppHelpers)
+
+include_directories(include/)
+file(GLOB_RECURSE PROJECT_BUILD_FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
+
+file(GLOB_RECURSE PROJECT_MSG_FILES "${CMAKE_CURRENT_SOURCE_DIR}/messages/*.msg")
+
+add_library(step2 ${PROJECT_BUILD_FILES})
+
+compile_options(step2)
+
+#generate_opp_message("${PROJECT_MSG_FILES}" TARGET step2)
+
+set_target_properties(step2 PROPERTIES
+        OUTPUT_NAME step2
+        NED_FOLDERS ned)
+
+target_link_libraries(step2 PRIVATE BLT)
+target_link_libraries(step2 PUBLIC OmnetPP::sim OmnetPP::header OmnetPP::main)
+
+add_opp_run(step2
+        CONFIG omnetpp.ini
+        DEPENDENCY   step2
+        NED_FOLDERS ned)
+
+if (${BUILD_STEP2_EXAMPLES})
+
+endif()
+
+if (BUILD_STEP2_TESTS)
+
+endif()

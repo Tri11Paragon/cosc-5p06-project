@@ -1,0 +1,9 @@
+[submodule "step1/BLT"]
+	path = step1/BLT
+	url = https://github.com/Tri11Paragon/BLT
+[submodule "step2/lib/BLT"]
+	path = step2/lib/BLT
+	url = https://github.com/Tri11Paragon/BLT
+[submodule "step2/lib/blt"]
+	path = step2/lib/blt
+	url = https://github.com/Tri11Paragon/BLT

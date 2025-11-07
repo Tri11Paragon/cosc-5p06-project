@@ -1,0 +1,4 @@
+packet TrainMsg
+{
+    long localSteps;
+}
