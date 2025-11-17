@@ -18,9 +18,9 @@ macro(sanitizers target_name)
 endmacro()
 
 macro(compile_options target_name)
-#    if (NOT ${MOLD} STREQUAL MOLD-NOTFOUND)
-#        target_link_options(${target_name} PUBLIC -fuse-ld=mold)
-#    endif ()
+    #    if (NOT ${MOLD} STREQUAL MOLD-NOTFOUND)
+    #        target_link_options(${target_name} PUBLIC -fuse-ld=mold)
+    #    endif ()
 
     target_compile_options(${target_name} PRIVATE -Wall -Wextra -Wpedantic -Wno-comment)
     target_link_options(${target_name} PRIVATE -Wall -Wextra -Wpedantic -Wno-comment)
@@ -37,13 +37,28 @@ option(BUILD_STEP2_TESTS "Build test programs. This will build with CTest" OFF)
 
 set(CMAKE_CXX_STANDARD 17)
 
+include(FetchContent)
+
 add_subdirectory(lib/blt)
 
 set(CMAKE_MODULE_PATH $ENV{OMNETPP_ROOT}/cmake)
 set(INET_DIR $ENV{INET_ROOT}/)
 
+# INet ned files are unlikely to change. We can copy them at generation time.
+file(COPY ${INET_DIR}/examples DESTINATION ${CMAKE_BINARY_DIR}/inet)
+file(COPY ${INET_DIR}/src/inet DESTINATION ${CMAKE_BINARY_DIR})
+file(COPY ${CMAKE_SOURCE_DIR}/omnetpp.ini DESTINATION ${CMAKE_BINARY_DIR})
+
+# ned_defs folder might change between runs. Building should depend on copying the folder.
+add_custom_command(
+        OUTPUT "ned_defs"
+        COMMAND "cp" "-r" "${CMAKE_CURRENT_SOURCE_DIR}/ned_defs" "${CMAKE_BINARY_DIR}/"
+        COMMENT "Copying ned defs"
+        DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/ned_defs"
+        VERBATIM
+)
+
 find_package(OmnetPP REQUIRED)
-#file(COPY $ENV{OMNETPP_ROOT}/cmake/opp_cmake.py DESTINATION ${CMAKE_SOURCE_DIR})
 
 include_directories(${OMNETPP_INCLUDE_DIR})
 include_directories(include/)
@@ -69,7 +84,7 @@ file(MAKE_DIRECTORY "${GENERATED_MSG_DIR}")
 
 set(GENERATED_MSG_SRCS)
 set(GENERATED_MSG_HEADERS)
-foreach(MSG_FILE IN LISTS PROJECT_MSG_FILES)
+foreach (MSG_FILE IN LISTS PROJECT_MSG_FILES)
     get_filename_component(MSG_STEM "${MSG_FILE}" NAME_WE)
     set(SRC_CPP "${PROJECT_MSG_DIR}/${MSG_STEM}_m.cc")
     set(SRC_HPP "${PROJECT_MSG_DIR}/${MSG_STEM}_m.h")
@@ -104,7 +119,7 @@ foreach(MSG_FILE IN LISTS PROJECT_MSG_FILES)
 
     list(APPEND GENERATED_MSG_SRCS "${OUT_CPP}")
     list(APPEND GENERATED_MSG_HEADERS "${OUT_HPP}")
-endforeach()
+endforeach ()
 
 message("${OMNETPP_LIBRARIES}")
 
@@ -114,6 +129,9 @@ compile_options(step2)
 
 target_link_libraries(step2 PRIVATE BLT INET)
 target_link_libraries(step2 PUBLIC OmnetPP::main OmnetPP::qtenv OmnetPP::envir OmnetPP::sim OmnetPP::common OmnetPP::eventlog OmnetPP::layout)
+
+add_custom_target(copy_neds ALL DEPENDS "ned_defs")
+add_dependencies(step2 copy_neds)
 
 if (GENERATED_MSG_SRCS)
     add_custom_target(generate_messages ALL DEPENDS ${GENERATED_MSG_SRCS} ${GENERATED_MSG_HEADERS})
@@ -125,8 +143,8 @@ endif ()
 
 if (${BUILD_STEP2_EXAMPLES})
 
-endif()
+endif ()
 
 if (BUILD_STEP2_TESTS)
 
-endif()
+endif ()
