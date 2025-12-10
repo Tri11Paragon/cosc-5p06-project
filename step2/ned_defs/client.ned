@@ -18,7 +18,7 @@ simple BaseStation
         inout cons[];
 }
 
-network TheNetwork
+network Beep
 {
     parameters:
         int client_count = 10 @prompt("Please provide the number of clients to use for this example.");

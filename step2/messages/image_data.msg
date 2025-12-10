@@ -1,7 +1,11 @@
-packet ClientData
+packet ClientImageData
 {
-    long imagesPerClient;
-    unsigned int numberOfRows;
-    unsigned int rowLength;
-    unsigned char data[];
+    unsigned int width;
+    unsigned int height;
+    double data[];
+}
+
+packet ClientImages
+{
+    ClientImageData images;
 }

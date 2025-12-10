@@ -24,69 +24,37 @@
 #include <blt/parse/argparse.h>
 #include <datasets.h>
 
-enum class SimulationType_t
+namespace messages
 {
-    VERY_NAIVE,
-    NAIVE,
-};
-
-class BaseStationMessage_t
-{
-public:
-    enum Type : short
+    namespace sender
     {
-        Transmit = 0,
-        LocalTrainNetwork = 1,
-        ReceiveImageData = 2,
-        UpdateWeights = 3,
-        FinishedTraining = 4,
-    };
+        constexpr int server()
+        {
+            return 1;
+        }
 
-    BaseStationMessage_t(const Type type) : m_type(type) // NOLINT
-    {
+        constexpr int client()
+        {
+            return 2;
+        }
     }
 
-    operator short() const // NOLINT
+    namespace kind
     {
-        return static_cast<short>(m_type);
+        constexpr short train()
+        {
+            return 1;
+        }
+
+        constexpr short update_weights()
+        {
+            return 2;
+        }
     }
+}
 
-private:
-    Type m_type;
-};
-
-class ClientMessage_t
-{
-public:
-    enum Type : short
-    {
-        Transmit = 0,
-        SendData = 1,
-        StartTraining = 2,
-        UpdateWeights = 3,
-        PerformTrainingStep = 4,
-        ReceiveData = 5,
-    };
-
-    ClientMessage_t(const Type type) : m_type(type) // NOLINT
-    {
-    }
-
-    operator short() const // NOLINT
-    {
-        return static_cast<short>(m_type);
-    }
-
-private:
-    Type m_type;
-};
-
-constexpr auto simulation_type = SimulationType_t::NAIVE;
 constexpr auto images_file = "train-images.idx3-ubyte";
 constexpr auto image_labels = "train-labels.idx1-ubyte";
-constexpr size_t weights_size = 28 * 28 * 3;
-constexpr long local_steps = 10;
 
-const std::unordered_set<std::string> image_extensions = {".jpg", ".png", ".jpeg"};
 
 #endif //STEP1_DEFINES_H
